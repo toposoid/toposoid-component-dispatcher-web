@@ -36,12 +36,15 @@ import com.ideal.linked.toposoid.common.Neo4JUtilsImpl
 import com.ideal.linked.toposoid.protocol.model.base.KnowledgeBaseSideInfo
 import com.ideal.linked.toposoid.protocol.model.neo4j.Neo4jRecords
 import com.ideal.linked.toposoid.common.FeatureType
-
+import com.ideal.linked.toposoid.protocol.model.base.TargetProblem
+import com.ideal.linked.toposoid.protocol.model.frontend.Evidence
+import com.ideal.linked.toposoid.common.Neo4JUtils
+/*
 case class TargetProblem(regulation:KnowledgeTree, hypothesis:KnowledgeTree)
 object TargetProblem {
   implicit lazy val reader:Reads[TargetProblem] = Json.reads[TargetProblem]
 }
-
+*/
 case class ParsedKnowledgeTree( leafId:String,
                                 formula:String,
                                 subFormulaMap:Map[String, String],
@@ -63,13 +66,13 @@ object ReqSelector {
   implicit val jsonReads:Reads[ReqSelector] = Json.reads[ReqSelector]
 }
 
-
+/*
 case class Evidence(documentId:String, sentences:List[String], images:List[String]=List.empty[String], tables:List[String]=List.empty[String])
 object Evidence {
   implicit val jsonWrites:OWrites[Evidence] = Json.writes[Evidence]
   implicit val jsonReads:Reads[Evidence] = Json.reads[Evidence]
 }
-
+*/
 
 /**
  * This controller creates an `Action` to integrates two major microservices.
@@ -178,6 +181,22 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
     }
   }
 
+
+  private def getDocumentFilename(documentId:String, neo4JUtils:Neo4JUtilsImpl, transversalState:TransversalState):String = {
+    val jsonStr = neo4JUtils.getCypherQueryResult("MATCH (n:GlobalNode) WHERE n.documentId='%s' RETURN n".format(documentId) , "", transversalState)     
+    val neo4jRecords: Neo4jRecords = Json.parse(jsonStr).as[Neo4jRecords]   
+    neo4jRecords.records.size match {
+      case 0 => ""
+      case _ => {
+        neo4jRecords.records.head.head.value.globalNode match {
+          case Some(x) => x.filename
+          case _ => ""
+        }
+      }
+    }  
+  }
+
+
   def getEvidenceSentenceAndNeighborhood():Action[JsValue] = Action(parse.json[JsValue])  { request =>
     val transversalState = Json.parse(request.headers.get(TRANSVERSAL_STATE.str).get).as[TransversalState]
     try {
@@ -234,7 +253,7 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
               val sentences = evidenceInfo.filterNot(_._2.equals("")).map(a => (a._2 -> a._3)).sortBy(_._1).toSeq.map(_._2)
               val imageUrls = evidenceInfo.filterNot(_._4.equals("")).map(_._4)
               val tableUrls = evidenceInfo.filterNot(_._5.equals("")).map(_._5)              
-              acc2 :+ Evidence(documentId, sentences, imageUrls, tableUrls)
+              acc2 :+ Evidence(documentId, "", sentences, imageUrls, tableUrls)
 
             }
           } 
@@ -248,7 +267,7 @@ class HomeController @Inject()(val controllerComponents: ControllerComponents) e
           val aggregatedImageUrls = evidenceInfoList.filterNot(_.images.size == 0).foldLeft(List.empty[String]){(acc, a) => acc ++ a.images}.distinct
           val aggregatedTableUrls = evidenceInfoList.filterNot(_.tables.size == 0).foldLeft(List.empty[String]){(acc, a) => acc ++ a.tables}.distinct
 
-          acc :+  Evidence(documentId, aggregatedSentences, aggregatedImageUrls, aggregatedTableUrls)        
+          acc :+  Evidence(documentId, getDocumentFilename(documentId, neo4JUtils, transversalState), aggregatedSentences, aggregatedImageUrls, aggregatedTableUrls)        
         }
       }            
 
