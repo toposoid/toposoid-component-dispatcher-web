@@ -30,6 +30,7 @@ import scala.util.{Failure, Success, Try}
 import com.ideal.linked.toposoid.common.ActionModeType
 import com.ideal.linked.toposoid.protocol.model.base.DeductionConfiguration
 import com.ideal.linked.toposoid.common.AuthenticityType
+import com.ideal.linked.toposoid.protocol.model.parser.KnowledgeSentenceSetForParser
 //import io.jvm.uuid.UUID
 
 class RequestAnalyzer {
@@ -99,16 +100,17 @@ class RequestAnalyzer {
     Map(sentenceId -> status)
   }
 
-  private def preprocess(rawKnowledgeSentenceSet: KnowledgeSentenceSet, transversalState: TransversalState): KnowledgeSentenceSet = {
+  private def preprocess(rawKnowledgeSentenceSet: KnowledgeSentenceSet, transversalState: TransversalState): KnowledgeSentenceSetForParser = {
 
     val resKnowledgeSentenceSet: String = ToposoidUtils.callComponent(Json.toJson(rawKnowledgeSentenceSet).toString(), conf.getString("TOPOSOID_LANGUAGE_DETECTOR_HOST"), conf.getString("TOPOSOID_LANGUAGE_DETECTOR_PORT"), "detectLanguages", transversalState)
-    val knowledgeSentenceSet = Json.parse(resKnowledgeSentenceSet).as[KnowledgeSentenceSet]
-    KnowledgeSentenceSet(
-      premiseList = ToposoidUtils.preprocessForSentence(knowledgeSentenceSet.premiseList),
-      premiseLogicRelation = knowledgeSentenceSet.premiseLogicRelation,
-      claimList = ToposoidUtils.preprocessForSentence(knowledgeSentenceSet.claimList),
-      claimLogicRelation = knowledgeSentenceSet.claimLogicRelation
-    )
+    val knowledgeSentenceSetBeforeAssignId = Json.parse(resKnowledgeSentenceSet).as[KnowledgeSentenceSet]
+    val (knowledgeSentenceSetForParser, propositionId) = ToposoidUtils.assignId(KnowledgeSentenceSet(
+      premiseList = ToposoidUtils.preprocessForSentence(knowledgeSentenceSetBeforeAssignId.premiseList),
+      premiseLogicRelation = knowledgeSentenceSetBeforeAssignId.premiseLogicRelation,
+      claimList = ToposoidUtils.preprocessForSentence(knowledgeSentenceSetBeforeAssignId.claimList),
+      claimLogicRelation = knowledgeSentenceSetBeforeAssignId.claimLogicRelation
+    ))
+    knowledgeSentenceSetForParser
   }
   /**
    * This function delegates the processing of a given sentence to passer for each multilingual.
@@ -116,13 +118,20 @@ class RequestAnalyzer {
    * @return
    */
   def parseKnowledgeSentence(noLangKnowledgeSentenceSet: KnowledgeSentenceSet, transversalState:TransversalState):List[AnalyzedSentenceObject] = Try{
-
+    /*
     val knowledgeSentenceSet = preprocess(noLangKnowledgeSentenceSet, transversalState)
-    val propositionId = java.util.UUID.randomUUID().toString()
+    val propositionId = java.util.UUID.randomUUID().toString()    
     val premiseJapanese:List[KnowledgeForParser] = knowledgeSentenceSet.premiseList.filter(_.lang == "ja_JP").map(KnowledgeForParser(propositionId, java.util.UUID.randomUUID().toString, _))
     val claimJapanese:List[KnowledgeForParser] = knowledgeSentenceSet.claimList.filter(_.lang == "ja_JP").map(KnowledgeForParser(propositionId, java.util.UUID.randomUUID().toString, _))
     val premiseEnglish:List[KnowledgeForParser] = knowledgeSentenceSet.premiseList.filter(_.lang.startsWith("en_")).map(KnowledgeForParser(propositionId, java.util.UUID.randomUUID().toString, _))
     val claimEnglish:List[KnowledgeForParser] = knowledgeSentenceSet.claimList.filter(_.lang.startsWith("en_")).map(KnowledgeForParser(propositionId, java.util.UUID.randomUUID().toString, _))
+    */
+    val knowledgeSentenceSetForParser = preprocess(noLangKnowledgeSentenceSet, transversalState)
+    val premiseJapanese:List[KnowledgeForParser] = knowledgeSentenceSetForParser.premiseList.filter(x => x.knowledge.lang.equals("ja_JP"))
+    val claimJapanese:List[KnowledgeForParser] = knowledgeSentenceSetForParser.claimList.filter(x => x.knowledge.lang.equals("ja_JP"))
+    val premiseEnglish:List[KnowledgeForParser] = knowledgeSentenceSetForParser.premiseList.filter(x => x.knowledge.lang.startsWith("en_"))
+    val claimEnglish:List[KnowledgeForParser] = knowledgeSentenceSetForParser.claimList.filter(x => x.knowledge.lang.startsWith("en_"))
+
     val japaneseInputSentences:String = Json.toJson(InputSentenceForParser(premiseJapanese, claimJapanese, ActionModeType.DEDUCTION_MODE.index)).toString()
     val englishInputSentences:String = Json.toJson(InputSentenceForParser(premiseEnglish, claimEnglish, ActionModeType.DEDUCTION_MODE.index)).toString()
 
