@@ -31,7 +31,7 @@ jobs:
             docker rmi --force toposoid/data-accessor-neo4j-web:${{ env.PJ_VERSION }} > /dev/null 2>&1 && :
             docker rmi --force toposoid/data-accessor-weaviate-web:${{ env.PJ_VERSION }} > /dev/null 2>&1 && :             
             docker rmi --force toposoid/data-accessor-redis-web:${{ env.PJ_VERSION }} > /dev/null 2>&1 && :
-            docker rmi --force toposoid/toposoid-sat-solver-web:${{ env.PJ_VERSION }} > /dev/null 2>&1 && :
+            docker rmi --force toposoid/toposoid-sat-solver-web:${{ env.PJ_VERSION }} > /dev/null 2>&1 && :            
             docker rmi --force $(docker images --format "{{.Repository}}:{{.Tag}}" | grep "deduction")            
             docker images
             docker system prune -f
@@ -41,6 +41,7 @@ jobs:
             docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && sbt headerCheck"
             docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && sbt test:headerCheck"
             docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && sbt compile"
+            docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && mv /tmp/share/public_key.pem ./"
             curl --retry 15 --retry-delay 5 --retry-all-errors -X POST http://localhost:7474
             curl --retry 15 --retry-delay 5 --retry-all-errors -X POST -H "Content-Type: application/json" -H "X_TOPOSOID_TRANSVERSAL_STATE: {'userId':'test-user', 'username':'guest', 'roleId':0, 'csrfToken':''}" -d '{"sentence": "これはテストです。"}' http://localhost:9006/getFeatureVector
             for i in {1..10}; do echo "PING" | nc -w 5 localhost 3310 | grep -q "PONG" && { echo "OK!"; break; } || { echo "NG ($i/10) RETRY..."; sleep 2; [ $i -eq 10 ] && exit 1; }; done                        
