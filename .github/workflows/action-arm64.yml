@@ -1,11 +1,18 @@
 name: Test And Build
 on:
   workflow_call:
+    inputs:
+      PJ_BRANCH:
+        required: true
+        type: string  
+      PJ_VERSION:
+        required: true
+        type: string    
 env:
   PJ_ACTOR: toposoid
   PJ_REPO: toposoid-component-dispatcher-web
-  PJ_BRANCH: feature
-  PJ_VERSION: 0.7-SNAPSHOT
+  PJ_BRANCH: ${{ inputs.PJ_BRANCH }}
+  PJ_VERSION: ${{ inputs.PJ_VERSION }}
 jobs:
   unit-test_toposoid-component-dispatcher-web-arm64:
     runs-on: [self-hosted, linux, ARM64]

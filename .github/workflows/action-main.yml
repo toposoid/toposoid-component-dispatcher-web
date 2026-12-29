@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - feature
+    paths-ignore:
+      - 'README.md'      
   workflow_dispatch:
 env:
   PJ_ACTOR: toposoid
@@ -12,9 +14,15 @@ env:
 jobs:
   unit-test_toposoid-component-dispatcher-web-amd64:
     uses: ./.github/workflows/action-amd64.yml
+    with:
+      PJ_BRANCH: feature
+      PJ_VERSION: 0.7-SNAPSHOT    
     secrets: inherit  
   unit-test_toposoid-component-dispatcher-web-arm64:
     uses: ./.github/workflows/action-arm64.yml
+    with:
+      PJ_BRANCH: feature
+      PJ_VERSION: 0.7-SNAPSHOT    
     secrets: inherit  
   merge-and-push-base-manifest: 
     runs-on: ubuntu-24.04

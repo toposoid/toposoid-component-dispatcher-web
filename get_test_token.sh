@@ -27,10 +27,10 @@ if [ -z "$TOPOSOID_API_TOKEN" ]; then
 
     if printf '%s' "$body" | grep -qF -- ${TOPOSOID_API_TOKEN}; then
         echo 'export TOPOSOID_API_TOKEN='${TOPOSOID_API_TOKEN} >> $STATE_FILE        
-        echo  ${TOPOSOID_API_TOKEN}
+        echo -n ${TOPOSOID_API_TOKEN}
     else
         echo "Token issuance failed."
     fi
 else
-    echo  $TOPOSOID_API_TOKEN
+    echo -n $TOPOSOID_API_TOKEN
 fi

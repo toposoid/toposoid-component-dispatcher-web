@@ -219,29 +219,42 @@ services:
     image: toposoid/toposoid-knowledge-register-web:0.7-SNAPSHOT
     environment:
       - PRIVATE_IP_ADDRESS=localhost
-      - TOPOSOID_GRAPHDB_HOST=neo4j
-      - TOPOSOID_SENTENCE_PARSER_JP_WEB_HOST=toposoid-sentence-parser-japanese-web
-      - TOPOSOID_SENTENCE_PARSER_JP_WEB_PORT=9001
-      - TOPOSOID_SENTENCE_PARSER_EN_WEB_HOST=toposoid-sentence-parser-english-web
-      - TOPOSOID_SENTENCE_PARSER_EN_WEB_PORT=9007
-      - TOPOSOID_COMMON_NLP_JP_WEB_HOST=toposoid-common-nlp-japanese-web
-      - TOPOSOID_COMMON_NLP_JP_WEB_PORT=9006
-      - TOPOSOID_COMMON_NLP_EN_WEB_HOST=toposoid-common-nlp-english-web
-      - TOPOSOID_COMMON_NLP_EN_WEB_PORT=9008
+      - TOPOSOID_MQ_HOST=elasticmq
+      - TOPOSOID_MQ_PORT=9324
+      - TOPOSOID_MQ_ACCESS_KEY=__##YOUR_AWS_ACCESS_KEY##__
+      - TOPOSOID_MQ_SECRET_KEY=__##YOUR_AWS_SECRET_KEY##__
+      - TOPOSOID_MQ_KNOWLEDGE_REGISTER_QUENE=toposoid-knowledge-register-queue.fifo
+      - TOPOSOID_GRAPHDB_WEB_HOST=data-accessor-neo4j-web
+      - TOPOSOID_GRAPHDB_WEB_PORT=9005
       - TOPOSOID_SENTENCE_VECTORDB_ACCESSOR_HOST=data-accessor-sentence-weaviate-web
       - TOPOSOID_SENTENCE_VECTORDB_ACCESSOR_PORT=9011
       - TOPOSOID_IMAGE_VECTORDB_ACCESSOR_HOST=data-accessor-image-weaviate-web
       - TOPOSOID_IMAGE_VECTORDB_ACCESSOR_PORT=9011
       - TOPOSOID_COMMON_IMAGE_RECOGNITION_HOST=toposoid-common-image-recognition-web
       - TOPOSOID_COMMON_IMAGE_RECOGNITION_PORT=9013
-      - TOPOSOID_CONTENTS_ADMIN_HOST=toposoid-contents-admin-web
-      - TOPOSOID_CONTENTS_ADMIN_PORT=9012
+      - TOPOSOID_TABLE_VECTORDB_ACCESSOR_HOST=data-accessor-table-weaviate-web
+      - TOPOSOID_TABLE_VECTORDB_ACCESSOR_PORT=9011
+      - TOPOSOID_COMMON_TABLE_RECOGNITION_HOST=toposoid-common-table-recognition-web
+      - TOPOSOID_COMMON_TABLE_RECOGNITION_PORT=9019
+      - TOPOSOID_COMMON_NLP_JP_WEB_HOST=toposoid-common-nlp-japanese-web
+      - TOPOSOID_COMMON_NLP_JP_WEB_PORT=9006
+      - TOPOSOID_COMMON_NLP_EN_WEB_HOST=toposoid-common-nlp-english-web
+      - TOPOSOID_COMMON_NLP_EN_WEB_PORT=9008
+      - TOPOSOID_LANGUAGE_DETECTOR_HOST=toposoid-language-detector-web
+      - TOPOSOID_LANGUAGE_DETECTOR_PORT=9017
+      - TOPOSOID_SENTENCE_PARSER_JP_WEB_HOST=toposoid-sentence-parser-japanese-web
+      - TOPOSOID_SENTENCE_PARSER_JP_WEB_PORT=9001
+      - TOPOSOID_SENTENCE_PARSER_EN_WEB_HOST=toposoid-sentence-parser-english-web
+      - TOPOSOID_SENTENCE_PARSER_EN_WEB_PORT=9007
+      - TOPOSOID_JVM_XMS=512m
+      - TOPOSOID_JVM_XMX=1g
+      - TOPOSOID_JVM_XSS=512k
       - PLAY_HTTP_PORT=9002
       - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
       - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015
     ports:
       - 9002:9002
-    depends on:
+    depends_on:
       - toposoid-knowledge-register-subscriber
       - toposoid-language-detector-web
       - data-accessor-redis-web
@@ -249,8 +262,7 @@ services:
   toposoid-knowledge-register-subscriber:
     image: toposoid/toposoid-knowledge-register-subscriber:0.7-SNAPSHOT
     environment:
-      - TOPOSOID_GRAPHDB_WEB_HOST=data-accessor-neo4j-web
-      - TOPOSOID_GRAPHDB_WEB_PORT=9005
+      - PRIVATE_IP_ADDRESS=localhost
       - TOPOSOID_SENTENCE_PARSER_JP_WEB_HOST=toposoid-sentence-parser-japanese-web
       - TOPOSOID_SENTENCE_PARSER_JP_WEB_PORT=9001
       - TOPOSOID_SENTENCE_PARSER_EN_WEB_HOST=toposoid-sentence-parser-english-web
@@ -259,27 +271,35 @@ services:
       - TOPOSOID_COMMON_NLP_JP_WEB_PORT=9006
       - TOPOSOID_COMMON_NLP_EN_WEB_HOST=toposoid-common-nlp-english-web
       - TOPOSOID_COMMON_NLP_EN_WEB_PORT=9008
-      - TOPOSOID_SENTENCE_VECTORDB_ACCESSOR_HOST=data-accessor-sentence-weaviate-web
-      - TOPOSOID_SENTENCE_VECTORDB_ACCESSOR_PORT=9011
-      - TOPOSOID_IMAGE_VECTORDB_ACCESSOR_HOST=data-accessor-image-weaviate-web
-      - TOPOSOID_IMAGE_VECTORDB_ACCESSOR_PORT=9011
-      - TOPOSOID_COMMON_IMAGE_RECOGNITION_HOST=toposoid-common-image-recognition-web
-      - TOPOSOID_COMMON_IMAGE_RECOGNITION_PORT=9013
       - TOPOSOID_CONTENTS_ADMIN_HOST=toposoid-contents-admin-web
       - TOPOSOID_CONTENTS_ADMIN_PORT=9012
+      - TOPOSOID_FILE_UPLOAD_FACADE_HOST=toposoid-file-upload-facade-web
+      - TOPOSOID_FILE_UPLOAD_FACADE_PORT=9024
       - TOPOSOID_MQ_HOST=elasticmq
       - TOPOSOID_MQ_PORT=9324
+      - TOPOSOID_MQ_KNOWLEDGE_REGISTER_QUENE=toposoid-knowledge-register-queue.fifo
       - TOPOSOID_RDB_WEB_HOST=data-accessor-mysql-web
       - TOPOSOID_RDB_WEB_PORT=9016
       - TOPOSOID_JVM_XMS=512m
       - TOPOSOID_JVM_XMX=4g
       - TOPOSOID_JVM_XSS=512k
-      - TOPOSOID_MQ_KNOWLEDGE_REGISTER_QUENE=toposoid-knowledge-register-queue.fifo
       - TOPOSOID_MQ_ACCESS_KEY=__##YOUR_AWS_ACCESS_KEY##__
       - TOPOSOID_MQ_SECRET_KEY=__##YOUR_AWS_SECRET_KEY##__
+      - TOPOSOID_GRAPHDB_WEB_HOST=data-accessor-neo4j-web
+      - TOPOSOID_GRAPHDB_WEB_PORT=9005
+      - TOPOSOID_COMMON_IMAGE_RECOGNITION_HOST=toposoid-common-image-recognition-web
+      - TOPOSOID_COMMON_IMAGE_RECOGNITION_PORT=9013
+      - TOPOSOID_COMMON_TABLE_RECOGNITION_HOST=toposoid-common-table-recognition-web
+      - TOPOSOID_COMMON_TABLE_RECOGNITION_PORT=9019      
+      - TOPOSOID_SENTENCE_VECTORDB_ACCESSOR_HOST=data-accessor-sentence-weaviate-web
+      - TOPOSOID_SENTENCE_VECTORDB_ACCESSOR_PORT=9011
+      - TOPOSOID_IMAGE_VECTORDB_ACCESSOR_HOST=data-accessor-image-weaviate-web
+      - TOPOSOID_IMAGE_VECTORDB_ACCESSOR_PORT=9011
+      - TOPOSOID_TABLE_VECTORDB_ACCESSOR_HOST=data-accessor-table-weaviate-web
+      - TOPOSOID_TABLE_VECTORDB_ACCESSOR_PORT=9011 
       - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
-      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015
-    depends on:
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015 
+    depends_on:
       - elasticmq
       - data-accessor-mysql-web      
       - data-accessor-neo4j-web
@@ -727,3 +747,5 @@ services:
     ports:
       - "3310:3310" 
 
+volumes:
+  keyshare:
