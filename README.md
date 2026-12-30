@@ -5,17 +5,11 @@ This microservice integrates two major microservices.
 One is a microservice that analyzes the predicate argument structure of japanese sentences, 
 and the other is a microservice that makes logical inferences.
 
-[![Unit Test And Build Image Action](https://github.com/toposoid/toposoid-component-dispatcher-web/actions/workflows/action.yml/badge.svg?branch=main)](https://github.com/toposoid/toposoid-component-dispatcher-web/actions/workflows/action.yml)
-
-* API Image
-    * Input
-    * <img width="1026" src="https://github.com/toposoid/toposoid-component-dispatcher-web/assets/82787843/f0e6d47a-81ab-4f17-b305-18f61f1efe6e">
-    * Output
-    * <img width="1022" src="https://github.com/toposoid/toposoid-component-dispatcher-web/assets/82787843/9fab744a-31f1-41b8-be80-68bd0c5484b5">
+[![Test And Build](https://github.com/toposoid/toposoid-component-dispatcher-web/actions/workflows/action-main.yml/badge.svg)](https://github.com/toposoid/toposoid-component-dispatcher-web/actions/workflows/action-main.yml)
     
 ## Requirements
-* Docker version 20.10.x, or later
-* docker-compose version 1.22.x
+* Docker version 29.4.x, or later
+* docker-compose version 5.1.x
 
 ### Recommended Environment For Standalone
 * Required: at least 16GB of RAM
@@ -24,16 +18,17 @@ and the other is a microservice that makes logical inferences.
 
 ## Setup For Standalone 
 ```bssh
-docker-compose up
+docker compose up
 ```
 * It takes more than 20 minutes to pull the Docker image for the first time.
 
 ## Usage
+- Execute the following on the Docker host.
 ```bash
 # Please refer to the following for information on registering data to try deduction.
 # ref. https://github.com/toposoid/toposoid-knowledge-register-web
 #for example
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
+TOKEN=$(docker exec -i $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-component-dispatcher-web/ {print $1}') bash -c "cd /app/toposoid-component-dispatcher-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "premiseList": [],
     "premiseLogicRelation": [],
     "claimList": [
@@ -42,16 +37,28 @@ curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STAT
             "lang": "ja_JP",
             "extentInfoJson": "{}",
             "isNegativeSentence": false,
-            "knowledgeForImages":[]
-        }
+            "knowledgeForImages":[],
+            "knowledgeForTables": [],
+            "knowledgeForDocument": {
+              "id": "",
+              "filename": "",
+              "url": "",
+              "titleOfTopPage": ""
+            },
+            "documentPageReference": {
+              "pageNo": -1,
+              "references": [],
+              "tableOfContents": [],
+              "headlines": []                
+            }}
     ],
     "claimLogicRelation": [
     ]
 }
-' http://localhost:9002/regist
-
-
-curl -X POST -H "Content-Type: application/json" -d '{
+' http://localhost:9002/registerForManual
+```
+```bash
+TOKEN=$(docker exec -i $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-component-dispatcher-web/ {print $1}') bash -c "cd /app/toposoid-component-dispatcher-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "regulation": {
         "knowledgeLeft": {
             "leaf": {
@@ -108,6 +115,97 @@ curl -X POST -H "Content-Type: application/json" -d '{
     }
 }' http://localhost:9004/analyzeKnowledgeTree
 
+```
+
+## Output
+```json
+{
+  "analyzedEdges": [
+    {
+      "source": {
+        "status": "TRIVIAL",
+        "reasons": [
+          {
+            "propositionId": "01a2c00e-7648-7264-8ed0-78c66acf5ad0",
+            "isNegativeMeaning": false,
+            "sentenceId": "01a2c00e-7649-7065-bec6-9daeac1fe356",
+            "deductionUnits": [
+              "EmbeddingSentenceMatch",
+              "EmbeddingSentenceMatch"
+            ],
+            "featureInfoList": [
+              {
+                "featureId": "01a2c00e-7649-7065-bec6-9daeac1fe356",
+                "featureType": 0,
+                "similarity": 1.0000001
+              }
+            ]
+          },
+          {
+            "propositionId": "01a2c00e-7648-7264-8ed0-78c66acf5ad0",
+            "isNegativeMeaning": false,
+            "sentenceId": "01a2c00e-7649-7065-bec6-9daeac1fe356",
+            "deductionUnits": [
+              "ClauseBaseMatch"
+            ],
+            "featureInfoList": [
+              {
+                "featureId": "",
+                "featureType": 4,
+                "similarity": -1
+              }
+            ]
+          }
+        ],
+        "sentence": "これは主張1です。",
+        "assignment": 1,
+        "isNegativeSentence": false
+      },
+      "target": {
+        "status": "",
+        "reasons": [],
+        "sentence": "",
+        "assignment": 0,
+        "isNegativeSentence": false
+      },
+      "value": ""
+    },
+    {
+      "source": {
+        "status": "TRIVIAL",
+        "reasons": [
+          {
+            "propositionId": "01a2c00e-7648-7264-8ed0-78c66acf5ad0",
+            "isNegativeMeaning": false,
+            "sentenceId": "01a2c00e-7649-7065-bec6-9daeac1fe356",
+            "deductionUnits": [
+              "EmbeddingSentenceMatch",
+              "EmbeddingSentenceMatch"
+            ],
+            "featureInfoList": [
+              {
+                "featureId": "01a2c00e-7649-7065-bec6-9daeac1fe356",
+                "featureType": 0,
+                "similarity": 0.9359447
+              }
+            ]
+          }
+        ],
+        "sentence": "これは前提1です。",
+        "assignment": 1,
+        "isNegativeSentence": false
+      },
+      "target": {
+        "status": "",
+        "reasons": [],
+        "sentence": "",
+        "assignment": 0,
+        "isNegativeSentence": false
+      },
+      "value": ""
+    }
+  ]
+}
 ```
 
 ## Note
